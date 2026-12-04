@@ -1,0 +1,6 @@
+{
+  "name": "Clinic Care — Santé Plus Polyclinic",
+  "description": "Enterprise HMS Track 3: Inpatient Admissions, Demographic Ward Routing, Document Intake, MAR Charting, Discharge & Print Engine.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

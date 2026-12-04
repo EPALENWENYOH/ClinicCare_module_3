@@ -1,0 +1,743 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Default-Deny Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email == 'epalemactec@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (
+        isVerifiedUser() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string &&
+        id.size() >= 1 &&
+        id.size() <= 128 &&
+        id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwnerResource() {
+      return isVerifiedUser() && existing().ownerUid == request.auth.uid;
+    }
+
+    function isOwnerOrAdminResource() {
+      return isAdmin() || isOwnerResource();
+    }
+
+    function hasValidOwnerUid(data) {
+      return data.ownerUid is string &&
+        data.ownerUid.size() >= 1 &&
+        data.ownerUid.size() <= 128;
+    }
+
+    function hasValidAuditTimestamps(data) {
+      return data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Blueprint Validation Helpers (NO existing() or diff() inside!)
+    // -------------------------------------------------------------------------
+
+    function isValidWard(data) {
+      return data.keys().hasAll([
+        'wardId',
+        'registerCode',
+        'displayName',
+        'demographicRule',
+        'minAge',
+        'maxAge',
+        'dailyBedRateXaf',
+        'isActive',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'wardId',
+        'registerCode',
+        'displayName',
+        'demographicRule',
+        'minAge',
+        'maxAge',
+        'dailyBedRateXaf',
+        'isActive',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.wardId) &&
+      data.registerCode is string && data.registerCode.size() >= 1 && data.registerCode.size() <= 32 &&
+      data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120 &&
+      data.demographicRule in ['PEDIATRIC', 'MALE', 'FEMALE', 'MATERNITY'] &&
+      data.minAge is number && data.minAge >= 0 && data.minAge <= 120 &&
+      (data.maxAge == null || (data.maxAge is number && data.maxAge >= data.minAge && data.maxAge <= 150)) &&
+      data.dailyBedRateXaf is number && data.dailyBedRateXaf >= 0 && data.dailyBedRateXaf <= 10000000 &&
+      data.isActive is bool &&
+      hasValidOwnerUid(data) &&
+      hasValidAuditTimestamps(data);
+    }
+
+    function isValidBed(data) {
+      return data.keys().hasAll([
+        'bedId',
+        'wardId',
+        'roomLabel',
+        'bedLabel',
+        'registerTag',
+        'status',
+        'currentAdmissionId',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'bedId',
+        'wardId',
+        'roomLabel',
+        'bedLabel',
+        'registerTag',
+        'status',
+        'currentAdmissionId',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.bedId) &&
+      isValidId(data.wardId) &&
+      data.roomLabel is string && data.roomLabel.size() >= 1 && data.roomLabel.size() <= 80 &&
+      data.bedLabel is string && data.bedLabel.size() >= 1 && data.bedLabel.size() <= 80 &&
+      data.registerTag is string && data.registerTag.size() >= 1 && data.registerTag.size() <= 40 &&
+      data.status in ['AVAILABLE', 'OCCUPIED', 'CLEANING', 'MAINTENANCE'] &&
+      (data.currentAdmissionId == null || isValidId(data.currentAdmissionId)) &&
+      hasValidOwnerUid(data) &&
+      hasValidAuditTimestamps(data);
+    }
+
+    function isValidStaff(data) {
+      return data.keys().hasAll([
+        'staffId',
+        'employeeCode',
+        'fullName',
+        'role',
+        'assignedWardId',
+        'isFloatNurse',
+        'isActive',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'staffId',
+        'employeeCode',
+        'fullName',
+        'role',
+        'assignedWardId',
+        'isFloatNurse',
+        'isActive',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.staffId) &&
+      data.employeeCode is string && data.employeeCode.size() >= 1 && data.employeeCode.size() <= 32 &&
+      data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+      data.role in ['WARD_NURSE', 'TRIAGE_NURSE', 'GENERAL_DOCTOR', 'SPECIALIST', 'RECEPTION', 'ADMIN'] &&
+      (data.assignedWardId == null || isValidId(data.assignedWardId)) &&
+      data.isFloatNurse is bool &&
+      data.isActive is bool &&
+      hasValidOwnerUid(data) &&
+      hasValidAuditTimestamps(data);
+    }
+
+    function isValidChecklistTemplate(data) {
+      return data.keys().hasAll([
+        'templateId',
+        'label',
+        'registerFormCode',
+        'requiredForAll',
+        'requiredForMinorsOnly',
+        'isActive',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'templateId',
+        'label',
+        'registerFormCode',
+        'requiredForAll',
+        'requiredForMinorsOnly',
+        'isActive',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.templateId) &&
+      data.label is string && data.label.size() >= 1 && data.label.size() <= 160 &&
+      data.registerFormCode is string && data.registerFormCode.size() >= 1 && data.registerFormCode.size() <= 40 &&
+      data.requiredForAll is bool &&
+      data.requiredForMinorsOnly is bool &&
+      data.isActive is bool &&
+      hasValidOwnerUid(data) &&
+      hasValidAuditTimestamps(data);
+    }
+
+    function isValidPatient(data) {
+      return data.keys().hasAll([
+        'mrn',
+        'fullName',
+        'dob',
+        'age',
+        'sex',
+        'bloodGroup',
+        'allergies',
+        'weightKg',
+        'visitCode',
+        'visitorLookupOptIn',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'mrn',
+        'fullName',
+        'dob',
+        'age',
+        'sex',
+        'bloodGroup',
+        'allergies',
+        'weightKg',
+        'visitCode',
+        'visitorLookupOptIn',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.mrn) &&
+      data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 120 &&
+      data.dob is string && data.dob.size() >= 4 && data.dob.size() <= 32 &&
+      data.age is number && data.age >= 0 && data.age <= 125 &&
+      data.sex in ['MALE', 'FEMALE'] &&
+      data.bloodGroup is string && data.bloodGroup.size() >= 1 && data.bloodGroup.size() <= 12 &&
+      data.allergies is list && data.allergies.size() <= 20 &&
+      (data.allergies.size() == 0 || (data.allergies[0] is string && data.allergies[0].size() <= 80)) &&
+      data.weightKg is number && data.weightKg > 0 && data.weightKg <= 400 &&
+      data.visitCode is string && data.visitCode.size() >= 1 && data.visitCode.size() <= 32 &&
+      data.visitorLookupOptIn is bool &&
+      hasValidOwnerUid(data) &&
+      hasValidAuditTimestamps(data);
+    }
+
+    function isValidAdmission(data) {
+      return data.keys().hasAll([
+        'admissionId',
+        'mrn',
+        'consultId',
+        'bedId',
+        'admittingSpecialistId',
+        'wardGenDoctorId',
+        'assignedNurseId',
+        'guardianIdVerified',
+        'guardianSignatureCaptured',
+        'admissionStatus',
+        'docVerifications',
+        'billingCleared',
+        'balanceDueXaf',
+        'insuranceCleared',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'admissionId',
+        'mrn',
+        'consultId',
+        'bedId',
+        'admittingSpecialistId',
+        'wardGenDoctorId',
+        'assignedNurseId',
+        'guardianName',
+        'guardianIdNumber',
+        'guardianIdVerified',
+        'guardianSignatureCaptured',
+        'admissionStatus',
+        'docVerifications',
+        'billingCleared',
+        'balanceDueXaf',
+        'totalAmountXaf',
+        'insuranceCoveredXaf',
+        'originalBalanceDueXaf',
+        'insuranceCleared',
+        'admittedAt',
+        'dischargedAt',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.admissionId) &&
+      isValidId(data.mrn) &&
+      data.consultId is string && data.consultId.size() >= 1 && data.consultId.size() <= 64 &&
+      (data.bedId == null || isValidId(data.bedId)) &&
+      data.admittingSpecialistId is string && data.admittingSpecialistId.size() <= 128 &&
+      data.wardGenDoctorId is string && data.wardGenDoctorId.size() <= 128 &&
+      data.assignedNurseId is string && data.assignedNurseId.size() <= 128 &&
+      (!('guardianName' in data) || (data.guardianName is string && data.guardianName.size() <= 120)) &&
+      (!('guardianIdNumber' in data) || (data.guardianIdNumber is string && data.guardianIdNumber.size() <= 64)) &&
+      data.guardianIdVerified is bool &&
+      data.guardianSignatureCaptured is bool &&
+      data.admissionStatus in ['PENDING_DOCS', 'ADMITTED', 'DISCHARGED'] &&
+      data.docVerifications is map && data.docVerifications.size() <= 30 &&
+      data.billingCleared is bool &&
+      data.balanceDueXaf is number && data.balanceDueXaf >= 0 && data.balanceDueXaf <= 100000000 &&
+      (!('totalAmountXaf' in data) || (data.totalAmountXaf is number && data.totalAmountXaf >= 0 && data.totalAmountXaf <= 100000000)) &&
+      (!('insuranceCoveredXaf' in data) || (data.insuranceCoveredXaf is number && data.insuranceCoveredXaf >= 0 && data.insuranceCoveredXaf <= 100000000)) &&
+      (!('originalBalanceDueXaf' in data) || (data.originalBalanceDueXaf is number && data.originalBalanceDueXaf >= 0 && data.originalBalanceDueXaf <= 100000000)) &&
+      data.insuranceCleared is bool &&
+      (!('admittedAt' in data) || (data.admittedAt is string && data.admittedAt.size() <= 64)) &&
+      (!('dischargedAt' in data) || (data.dischargedAt is string && data.dischargedAt.size() <= 64)) &&
+      hasValidOwnerUid(data) &&
+      hasValidAuditTimestamps(data);
+    }
+
+    function isValidVitalsReading(v) {
+      return v is map &&
+        v.keys().hasAll(['bp', 'tempC', 'pulse', 'spo2', 'weightKg', 'recordedAt']) &&
+        v.keys().hasOnly(['bp', 'tempC', 'pulse', 'spo2', 'weightKg', 'recordedAt']) &&
+        v.bp is string && v.bp.size() >= 1 && v.bp.size() <= 32 &&
+        v.tempC is number && v.tempC >= 30 && v.tempC <= 45 &&
+        v.pulse is number && v.pulse >= 20 && v.pulse <= 250 &&
+        v.spo2 is number && v.spo2 >= 50 && v.spo2 <= 100 &&
+        v.weightKg is number && v.weightKg > 0 && v.weightKg <= 400 &&
+        v.recordedAt is string && v.recordedAt.size() >= 1 && v.recordedAt.size() <= 64;
+    }
+
+    function isValidWardMarChart(data) {
+      return data.keys().hasAll([
+        'chartId',
+        'admissionId',
+        'mrn',
+        'wardId',
+        'nurseId',
+        'vitals',
+        'vitalsHistory',
+        'medications',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'chartId',
+        'admissionId',
+        'mrn',
+        'wardId',
+        'nurseId',
+        'vitals',
+        'vitalsHistory',
+        'medications',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.chartId) &&
+      isValidId(data.admissionId) &&
+      isValidId(data.mrn) &&
+      data.wardId is string && data.wardId.size() <= 128 &&
+      data.nurseId is string && data.nurseId.size() <= 128 &&
+      isValidVitalsReading(data.vitals) &&
+      data.vitalsHistory is list && data.vitalsHistory.size() <= 200 &&
+      (data.vitalsHistory.size() == 0 || isValidVitalsReading(data.vitalsHistory[0])) &&
+      data.medications is list && data.medications.size() <= 50 &&
+      (data.medications.size() == 0 || (
+        data.medications[0] is map &&
+        data.medications[0].medId is string && data.medications[0].medId.size() <= 64 &&
+        data.medications[0].name is string && data.medications[0].name.size() <= 120 &&
+        data.medications[0].status in ['DUE', 'GIVEN']
+      )) &&
+      hasValidOwnerUid(data) &&
+      hasValidAuditTimestamps(data);
+    }
+
+    function isValidDocumentPrint(data) {
+      return data.keys().hasAll([
+        'docId',
+        'admissionId',
+        'mrn',
+        'type',
+        'printedByStaffId',
+        'printedAt',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'docId',
+        'admissionId',
+        'mrn',
+        'type',
+        'printedByStaffId',
+        'printedAt',
+        'ownerUid',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      isValidId(data.docId) &&
+      isValidId(data.admissionId) &&
+      isValidId(data.mrn) &&
+      data.type in ['WRISTBAND', 'A4_SUMMARY'] &&
+      data.printedByStaffId is string && data.printedByStaffId.size() >= 1 && data.printedByStaffId.size() <= 128 &&
+      data.printedAt is string && data.printedAt.size() >= 1 && data.printedAt.size() <= 64 &&
+      hasValidOwnerUid(data) &&
+      hasValidAuditTimestamps(data);
+    }
+
+    // -------------------------------------------------------------------------
+    // Collection Match Rules
+    // -------------------------------------------------------------------------
+
+    match /test/{docId} {
+      allow get: if isValidId(docId) && isSignedIn();
+      allow list, write: if false;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isValidId(adminUid) && (isBootstrappedAdmin() || (isVerifiedUser() && request.auth.uid == adminUid));
+      allow list, write: if false;
+    }
+
+    match /wards/{wardId} {
+      allow get: if isValidId(wardId) && isOwnerOrAdminResource();
+      allow list: if isBootstrappedAdmin() || isOwnerResource();
+      allow create: if isVerifiedUser() &&
+        isValidId(wardId) &&
+        isValidWard(incoming()) &&
+        incoming().wardId == wardId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(wardId) &&
+        isValidWard(incoming()) &&
+        incoming().wardId == existing().wardId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwnerResource() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'registerCode', 'displayName', 'demographicRule', 'minAge', 'maxAge', 'dailyBedRateXaf', 'isActive', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(wardId) && isOwnerOrAdminResource();
+    }
+
+    match /beds/{bedId} {
+      allow get: if isValidId(bedId) && isOwnerOrAdminResource();
+      allow list: if isBootstrappedAdmin() || isOwnerResource();
+      allow create: if isVerifiedUser() &&
+        isValidId(bedId) &&
+        isValidBed(incoming()) &&
+        incoming().bedId == bedId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/wards/$(incoming().wardId));
+      allow update: if isVerifiedUser() &&
+        isValidId(bedId) &&
+        isValidBed(incoming()) &&
+        incoming().bedId == existing().bedId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwnerResource() && (
+            // Action 1: Atomic Admission Transaction (AVAILABLE -> OCCUPIED)
+            (
+              existing().status == 'AVAILABLE' &&
+              incoming().status == 'OCCUPIED' &&
+              incoming().currentAdmissionId != null &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'currentAdmissionId', 'updatedAt']) &&
+              getAfter(/databases/$(database)/documents/admissions/$(incoming().currentAdmissionId)).data.admissionStatus == 'ADMITTED'
+            ) ||
+            // Action 2: Atomic Discharge Transaction (OCCUPIED -> CLEANING)
+            (
+              existing().status == 'OCCUPIED' &&
+              existing().currentAdmissionId != null &&
+              incoming().status == 'CLEANING' &&
+              incoming().currentAdmissionId == null &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'currentAdmissionId', 'updatedAt']) &&
+              getAfter(/databases/$(database)/documents/admissions/$(existing().currentAdmissionId)).data.admissionStatus == 'DISCHARGED'
+            ) ||
+            // Action 3: Bed Cleaning Turnaround / Maintenance Status Change (unoccupied)
+            (
+              existing().currentAdmissionId == null &&
+              incoming().currentAdmissionId == null &&
+              incoming().status in ['AVAILABLE', 'CLEANING', 'MAINTENANCE'] &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+            ) ||
+            // Action 4: Admin Config Edit of Unoccupied Bed Metadata
+            (
+              existing().status != 'OCCUPIED' &&
+              incoming().status != 'OCCUPIED' &&
+              existing().currentAdmissionId == null &&
+              incoming().currentAdmissionId == null &&
+              incoming().diff(existing()).affectedKeys().hasOnly(['wardId', 'roomLabel', 'bedLabel', 'registerTag', 'status', 'updatedAt'])
+            )
+          ))
+        );
+      allow delete: if isValidId(bedId) && isOwnerOrAdminResource() && existing().status != 'OCCUPIED';
+    }
+
+    match /staff/{staffId} {
+      allow get: if isValidId(staffId) && isOwnerOrAdminResource();
+      allow list: if isBootstrappedAdmin() || isOwnerResource();
+      allow create: if isVerifiedUser() &&
+        isValidId(staffId) &&
+        isValidStaff(incoming()) &&
+        incoming().staffId == staffId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(staffId) &&
+        isValidStaff(incoming()) &&
+        incoming().staffId == existing().staffId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwnerResource() && (
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'employeeCode', 'fullName', 'role', 'assignedWardId', 'isFloatNurse', 'isActive', 'updatedAt'
+            ]) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['isFloatNurse', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['isActive', 'updatedAt'])
+          ))
+        );
+      allow delete: if isValidId(staffId) && isOwnerOrAdminResource();
+    }
+
+    match /checklistTemplates/{templateId} {
+      allow get: if isValidId(templateId) && isOwnerOrAdminResource();
+      allow list: if isBootstrappedAdmin() || isOwnerResource();
+      allow create: if isVerifiedUser() &&
+        isValidId(templateId) &&
+        isValidChecklistTemplate(incoming()) &&
+        incoming().templateId == templateId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(templateId) &&
+        isValidChecklistTemplate(incoming()) &&
+        incoming().templateId == existing().templateId &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwnerResource() && incoming().diff(existing()).affectedKeys().hasOnly([
+            'label', 'registerFormCode', 'requiredForAll', 'requiredForMinorsOnly', 'isActive', 'updatedAt'
+          ]))
+        );
+      allow delete: if isValidId(templateId) && isOwnerOrAdminResource();
+    }
+
+    match /patients/{mrn} {
+      allow get: if isValidId(mrn) && isOwnerOrAdminResource();
+      allow list: if isBootstrappedAdmin() || isOwnerResource();
+      allow create: if isVerifiedUser() &&
+        isValidId(mrn) &&
+        isValidPatient(incoming()) &&
+        incoming().mrn == mrn &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(mrn) &&
+        isValidPatient(incoming()) &&
+        incoming().mrn == existing().mrn &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwnerResource() && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['weightKg', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['visitorLookupOptIn', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'fullName', 'dob', 'age', 'sex', 'bloodGroup', 'allergies', 'weightKg', 'visitCode', 'visitorLookupOptIn', 'updatedAt'
+            ])
+          ))
+        );
+      allow delete: if isValidId(mrn) && isOwnerOrAdminResource();
+    }
+
+    match /admissions/{admissionId} {
+      allow get: if isValidId(admissionId) && isOwnerOrAdminResource();
+      allow list: if isBootstrappedAdmin() || isOwnerResource();
+      allow create: if isVerifiedUser() &&
+        isValidId(admissionId) &&
+        isValidAdmission(incoming()) &&
+        incoming().admissionId == admissionId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/patients/$(incoming().mrn));
+      allow update: if isVerifiedUser() &&
+        isValidId(admissionId) &&
+        isValidAdmission(incoming()) &&
+        incoming().admissionId == existing().admissionId &&
+        incoming().mrn == existing().mrn &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwnerResource() && existing().admissionStatus != 'DISCHARGED' && (
+            // Action 1: Pre-admission prep updates (bed choice, care team, guardian, doc checklist)
+            (
+              existing().admissionStatus == 'PENDING_DOCS' &&
+              incoming().admissionStatus == 'PENDING_DOCS' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'bedId',
+                'admittingSpecialistId',
+                'wardGenDoctorId',
+                'assignedNurseId',
+                'guardianName',
+                'guardianIdNumber',
+                'guardianIdVerified',
+                'guardianSignatureCaptured',
+                'docVerifications',
+                'updatedAt'
+              ])
+            ) ||
+            // Action 2: Atomic Admission Finalization & Bed Lock
+            (
+              existing().admissionStatus == 'PENDING_DOCS' &&
+              incoming().admissionStatus == 'ADMITTED' &&
+              incoming().bedId != null &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'admissionStatus',
+                'admittedAt',
+                'bedId',
+                'billingCleared',
+                'balanceDueXaf',
+                'totalAmountXaf',
+                'insuranceCoveredXaf',
+                'insuranceCleared',
+                'updatedAt'
+              ]) &&
+              getAfter(/databases/$(database)/documents/beds/$(incoming().bedId)).data.status == 'OCCUPIED' &&
+              getAfter(/databases/$(database)/documents/beds/$(incoming().bedId)).data.currentAdmissionId == admissionId
+            ) ||
+            // Action 3: Billing & Insurance Clearance Update while Admitted
+            (
+              existing().admissionStatus == 'ADMITTED' &&
+              incoming().admissionStatus == 'ADMITTED' &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'billingCleared',
+                'balanceDueXaf',
+                'originalBalanceDueXaf',
+                'insuranceCleared',
+                'updatedAt'
+              ])
+            ) ||
+            // Action 4: Billing-Gated Atomic Discharge & Bed Cleaning Transition
+            (
+              existing().admissionStatus == 'ADMITTED' &&
+              incoming().admissionStatus == 'DISCHARGED' &&
+              (incoming().balanceDueXaf == 0 || incoming().insuranceCleared == true) &&
+              incoming().billingCleared == true &&
+              existing().bedId != null &&
+              incoming().diff(existing()).affectedKeys().hasOnly([
+                'admissionStatus',
+                'dischargedAt',
+                'billingCleared',
+                'updatedAt'
+              ]) &&
+              getAfter(/databases/$(database)/documents/beds/$(existing().bedId)).data.status == 'CLEANING' &&
+              getAfter(/databases/$(database)/documents/beds/$(existing().bedId)).data.currentAdmissionId == null
+            )
+          ))
+        );
+      allow delete: if isValidId(admissionId) && isOwnerOrAdminResource();
+    }
+
+    match /wardMarCharts/{chartId} {
+      allow get: if isValidId(chartId) && isOwnerOrAdminResource();
+      allow list: if isBootstrappedAdmin() || isOwnerResource();
+      allow create: if isVerifiedUser() &&
+        isValidId(chartId) &&
+        isValidWardMarChart(incoming()) &&
+        incoming().chartId == chartId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/admissions/$(incoming().admissionId));
+      allow update: if isVerifiedUser() &&
+        isValidId(chartId) &&
+        isValidWardMarChart(incoming()) &&
+        incoming().chartId == existing().chartId &&
+        incoming().admissionId == existing().admissionId &&
+        incoming().mrn == existing().mrn &&
+        incoming().ownerUid == existing().ownerUid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time && (
+          isAdmin() ||
+          (isOwnerResource() && (
+            // Action 1: Record Vitals
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'vitals', 'vitalsHistory', 'nurseId', 'updatedAt'
+            ]) ||
+            // Action 2: Add or Administer Medications
+            incoming().diff(existing()).affectedKeys().hasOnly([
+              'medications', 'nurseId', 'updatedAt'
+            ])
+          ))
+        );
+      allow delete: if isValidId(chartId) && isOwnerOrAdminResource();
+    }
+
+    match /documentsPrints/{docId} {
+      allow get: if isValidId(docId) && isOwnerOrAdminResource();
+      allow list: if isBootstrappedAdmin() || isOwnerResource();
+      allow create: if isVerifiedUser() &&
+        isValidId(docId) &&
+        isValidDocumentPrint(incoming()) &&
+        incoming().docId == docId &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/admissions/$(incoming().admissionId));
+      allow update: if false;
+      allow delete: if isValidId(docId) && isAdmin();
+    }
+  }
+}

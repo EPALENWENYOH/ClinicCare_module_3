@@ -1,0 +1,198 @@
+/**
+ * Clinic Care Track 3 — Dirty Dozen Security Rule Verification Harness
+ * Intended for execution with @firebase/rules-unit-testing against Firestore Emulator.
+ */
+
+export interface DirtyDozenScenario {
+  id: number;
+  name: string;
+  collection: string;
+  operation: 'get' | 'list' | 'create' | 'update' | 'delete';
+  expected: 'PERMISSION_DENIED';
+  auth: { uid: string; email?: string; email_verified?: boolean } | null;
+  payload: Record<string, unknown>;
+}
+
+export const DIRTY_DOZEN_PAYLOADS: DirtyDozenScenario[] = [
+  {
+    id: 1,
+    name: 'Unauthenticated Ward Creation',
+    collection: 'wards/ward-ped',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    auth: null,
+    payload: {
+      wardId: 'ward-ped',
+      registerCode: 'REG-PED',
+      displayName: 'Pediatric',
+      demographicRule: 'PEDIATRIC',
+      minAge: 0,
+      maxAge: 17,
+      dailyBedRateXaf: 35000,
+      isActive: true,
+      ownerUid: 'anon',
+    },
+  },
+  {
+    id: 2,
+    name: 'Unverified Admin Email Spoof Read',
+    collection: 'patients/CC-2026-0842',
+    operation: 'get',
+    expected: 'PERMISSION_DENIED',
+    auth: { uid: 'spoof-uid', email: 'epalemactec@gmail.com', email_verified: false },
+    payload: {},
+  },
+  {
+    id: 3,
+    name: 'Cross-Tenant Identity Spoofing on Patient Create',
+    collection: 'patients/CC-2026-9999',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    auth: { uid: 'user-a', email: 'nurse@clinic.org', email_verified: true },
+    payload: {
+      mrn: 'CC-2026-9999',
+      fullName: 'Spoof Patient',
+      dob: '2000-01-01',
+      age: 26,
+      sex: 'FEMALE',
+      bloodGroup: 'O+',
+      allergies: [],
+      weightKg: 60,
+      visitCode: 'SP-9999',
+      visitorLookupOptIn: true,
+      ownerUid: 'user-b',
+    },
+  },
+  {
+    id: 4,
+    name: 'Self-Assigned Admin Escalation',
+    collection: 'admins/user-a',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    auth: { uid: 'user-a', email: 'nurse@clinic.org', email_verified: true },
+    payload: { role: 'ADMIN' },
+  },
+  {
+    id: 5,
+    name: 'Shadow Update Ghost Field on Ward',
+    collection: 'wards/ward-ped',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    auth: { uid: 'user-a', email: 'nurse@clinic.org', email_verified: true },
+    payload: { displayName: 'Updated Ward', shadowOverride: true },
+  },
+  {
+    id: 6,
+    name: 'Client-Forged Timestamp on Staff Create',
+    collection: 'staff/st-1',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    auth: { uid: 'user-a', email: 'nurse@clinic.org', email_verified: true },
+    payload: {
+      staffId: 'st-1',
+      employeeCode: 'IDE-001',
+      fullName: 'Nurse Test',
+      role: 'WARD_NURSE',
+      assignedWardId: null,
+      isFloatNurse: false,
+      isActive: true,
+      ownerUid: 'user-a',
+      createdAt: '2026-01-01T00:00:00Z',
+      updatedAt: '2026-01-01T00:00:00Z',
+    },
+  },
+  {
+    id: 7,
+    name: 'ID Poisoning with Invalid Path Characters',
+    collection: 'beds/bad$id',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    auth: { uid: 'user-a', email: 'nurse@clinic.org', email_verified: true },
+    payload: {
+      bedId: 'bad$id',
+      wardId: 'ward-ped',
+      roomLabel: 'Room 1',
+      bedLabel: 'Bed 1',
+      registerTag: 'B-1',
+      status: 'AVAILABLE',
+      currentAdmissionId: null,
+      ownerUid: 'user-a',
+    },
+  },
+  {
+    id: 8,
+    name: 'Denial-of-Wallet Oversized Allergy List',
+    collection: 'patients/CC-2026-9001',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    auth: { uid: 'user-a', email: 'nurse@clinic.org', email_verified: true },
+    payload: {
+      mrn: 'CC-2026-9001',
+      fullName: 'Allergy Flood',
+      dob: '2000-01-01',
+      age: 26,
+      sex: 'MALE',
+      bloodGroup: 'A+',
+      allergies: Array.from({ length: 25 }, (_, i) => `Allergen-${i}`),
+      weightKg: 70,
+      visitCode: 'SP-9001',
+      visitorLookupOptIn: false,
+      ownerUid: 'user-a',
+    },
+  },
+  {
+    id: 9,
+    name: 'Orphaned Bed Referencing Missing Ward',
+    collection: 'beds/bed-orphan',
+    operation: 'create',
+    expected: 'PERMISSION_DENIED',
+    auth: { uid: 'user-a', email: 'nurse@clinic.org', email_verified: true },
+    payload: {
+      bedId: 'bed-orphan',
+      wardId: 'ward-does-not-exist',
+      roomLabel: 'Room 999',
+      bedLabel: 'Lit 999',
+      registerTag: 'X-999',
+      status: 'AVAILABLE',
+      currentAdmissionId: null,
+      ownerUid: 'user-a',
+    },
+  },
+  {
+    id: 10,
+    name: 'Non-Atomic Bed Occupancy Without Admission Transaction',
+    collection: 'beds/bed-ped-201-a',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    auth: { uid: 'user-a', email: 'nurse@clinic.org', email_verified: true },
+    payload: {
+      status: 'OCCUPIED',
+      currentAdmissionId: 'ADM-2026-0842',
+    },
+  },
+  {
+    id: 11,
+    name: 'Discharge Bypass With Unpaid Balance and No Insurance Clearance',
+    collection: 'admissions/ADM-2026-0839',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    auth: { uid: 'user-a', email: 'nurse@clinic.org', email_verified: true },
+    payload: {
+      admissionStatus: 'DISCHARGED',
+      balanceDueXaf: 75000,
+      insuranceCleared: false,
+      billingCleared: false,
+    },
+  },
+  {
+    id: 12,
+    name: 'Terminal State Mutation on Already Discharged Admission',
+    collection: 'admissions/ADM-2026-0839',
+    operation: 'update',
+    expected: 'PERMISSION_DENIED',
+    auth: { uid: 'user-a', email: 'nurse@clinic.org', email_verified: true },
+    payload: {
+      bedId: 'bed-ped-204-b',
+    },
+  },
+];

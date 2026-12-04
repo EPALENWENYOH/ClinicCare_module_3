@@ -1,0 +1,435 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Billing-Gated Discharge &amp; A4 Summary Panel — Clinic Care</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-blue': '#1668DC',
+        'brand-blue-hover': '#1D74F5',
+        'brand-blue-soft': '#EBF3FF',
+        'flow-amber': '#F59E0B',
+        'flow-amber-bright': '#FFA914',
+        'flow-amber-soft': '#FFFBEB',
+        'flow-amber-text': '#92400E',
+        'alert-red': '#FF4D4F',
+        'alert-red-soft': '#FFF1F0',
+        'alert-red-text': '#B91C1C',
+        'aqua-cyan': '#00B8D9',
+        'aqua-cyan-soft': '#E6FAFD',
+        'aqua-cyan-text': '#00687B',
+        'emerald-green': '#16A34A',
+        'emerald-green-soft': '#ECFDF3',
+        'emerald-green-text': '#15803D',
+        'light-primary': '#1668DC',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#EBF3FF',
+        'light-on-primary-container': '#0B1B36',
+        'light-secondary': '#00687B',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E6FAFD',
+        'light-on-secondary-container': '#004E5D',
+        'light-tertiary': '#92400E',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFFBEB',
+        'light-on-tertiary-container': '#78350F',
+        'light-error': '#D92D20',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFF1F0',
+        'light-on-error-container': '#991B1B',
+        'light-background': '#F0F5FF',
+        'light-on-background': '#0B1B36',
+        'light-surface': '#FFFFFF',
+        'light-surface-dim': '#E2ECFF',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F5F8FF',
+        'light-surface-container': '#EBF1FF',
+        'light-surface-container-high': '#E1EAFF',
+        'light-surface-container-highest': '#D6E4FF',
+        'light-on-surface': '#0B1B36',
+        'light-on-surface-variant': '#526484',
+        'light-outline': '#8FA3C7',
+        'light-outline-variant': '#D6E4FF',
+        'dark-primary': '#4D94FF',
+        'dark-on-primary': '#001A43',
+        'dark-primary-container': '#0F2952',
+        'dark-on-primary-container': '#D8E2FF',
+        'dark-secondary': '#48D7F9',
+        'dark-on-secondary': '#003641',
+        'dark-secondary-container': '#08303B',
+        'dark-on-secondary-container': '#AFECFF',
+        'dark-tertiary': '#FFB95F',
+        'dark-on-tertiary': '#472A00',
+        'dark-tertiary-container': '#3B2404',
+        'dark-on-tertiary-container': '#FFDDB8',
+        'dark-error': '#FF897D',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#4D1114',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#0B1324',
+        'dark-on-background': '#E6EEFF',
+        'dark-surface': '#121C33',
+        'dark-surface-dim': '#0B1324',
+        'dark-surface-bright': '#1D2B4A',
+        'dark-surface-container-lowest': '#080E1C',
+        'dark-surface-container-low': '#16223D',
+        'dark-surface-container': '#1B2947',
+        'dark-surface-container-high': '#223254',
+        'dark-surface-container-highest': '#2B3D63',
+        'dark-on-surface': '#E6EEFF',
+        'dark-on-surface-variant': '#9FB3D9',
+        'dark-outline': '#4A5E85',
+        'dark-outline-variant': '#263659',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '10px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'headline': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'title': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'mono': ['"Fira Code"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-sm': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@500&amp;family=Inter:wght@400;500;600&amp;family=Plus+Jakarta+Sans:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-background dark:bg-dark-background text-light-on-background dark:text-dark-on-background font-body antialiased">
+  <div class="min-h-[1024px] flex" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Left Navigation Sidebar (Shared Shell) -->
+    <aside class="w-[220px] shrink-0 min-h-[1024px] bg-brand-blue text-light-on-primary flex flex-col justify-between p-gutter-md" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-lg">
+        <div class="flex items-center gap-gutter-sm px-2 py-2">
+          <div class="w-9 h-9 rounded-md bg-light-surface text-brand-blue flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-headline-md" aria-hidden="true">local_hospital</span>
+          </div>
+          <div class="flex flex-col">
+            <span class="font-headline text-title-sm text-light-on-primary" data-design-text-token="title-sm">Clinic Care</span>
+            <span class="font-body text-body-sm text-brand-blue-soft" data-design-text-token="body-sm">Santé Plus</span>
+          </div>
+        </div>
+
+        <nav aria-label="Workspace Navigation" class="flex flex-col gap-0.5">
+          <span class="px-3 pt-1 pb-0.5 font-label text-label-sm text-brand-blue-soft whitespace-nowrap" data-design-text-token="label-sm">TRACK 1 • GOVERNANCE</span>
+          <a href="../management-shift-roster/ManagementShiftRosterCalendar.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">calendar_month</span>
+            <span data-design-text-token="label-md">Shift Roster</span>
+          </a>
+          <a href="../ward-lock-break-glass/WardLockBreakGlassModal.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">gpp_maybe</span>
+            <span data-design-text-token="label-md">Ward-Lock Override</span>
+          </a>
+          <a href="../security-audit-log/SecurityAuditLogViewer.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">shield_lock</span>
+            <span data-design-text-token="label-md">Security Audit Log</span>
+          </a>
+
+          <span class="px-3 pt-2.5 pb-0.5 font-label text-label-sm text-brand-blue-soft whitespace-nowrap" data-design-text-token="label-sm">TRACK 2 • OPD &amp; TRIAGE</span>
+          <a href="../reception-opd-queue/ReceptionVerificationOpdQueue.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">badge</span>
+            <span data-design-text-token="label-md">Reception &amp; OPD</span>
+          </a>
+          <a href="../triage-acuity-board/TriageVitalsAcuityBoard.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">monitor_heart</span>
+            <span data-design-text-token="label-md">Triage Acuity</span>
+          </a>
+          <a href="../doctor-consultation-escalation/DoctorConsultationEscalationConsole.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">stethoscope</span>
+            <span data-design-text-token="label-md">Doctor Console</span>
+          </a>
+
+          <span class="px-3 pt-2.5 pb-0.5 font-label text-label-sm text-brand-blue-soft whitespace-nowrap" data-design-text-token="label-sm">TRACK 3 • INPATIENT</span>
+          <a href="../inpatient-admission-ward-router/InpatientAdmissionWardRouter.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">how_to_reg</span>
+            <span data-design-text-token="label-md">Admission &amp; Ward</span>
+          </a>
+          <a href="../ward-nurse-mar-vitals/WardNurseMarVitalsBoard.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">medication</span>
+            <span data-design-text-token="label-md">MAR &amp; Vitals</span>
+          </a>
+          <a href="#" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md bg-light-surface text-brand-blue font-label text-label-md">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">receipt_long</span>
+            <span data-design-text-token="label-md">Discharge &amp; Billing</span>
+          </a>
+          <a href="../ward-nurse-bedside-tablet/WardNurseBedsideTablet.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">tablet_mac</span>
+            <span data-design-text-token="label-md">Bedside Tablet</span>
+          </a>
+
+          <span class="px-3 pt-2.5 pb-0.5 font-label text-label-sm text-brand-blue-soft whitespace-nowrap" data-design-text-token="label-sm">TRACK 4 • DIAGNOSTICS</span>
+          <a href="../lab-radiology-fulfillment/LabRadiologyOrderConsole.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">biotech</span>
+            <span data-design-text-token="label-md">Lab &amp; Radiology</span>
+          </a>
+          <a href="../clinical-pharmacy-dispensing/ClinicalPharmacyDispensingScreen.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">prescriptions</span>
+            <span data-design-text-token="label-md">Clinical Pharmacy</span>
+          </a>
+          <a href="../cashier-billing-clearance/CashierBillingClearanceScreen.html" class="flex items-center gap-gutter-sm px-3 py-1.5 rounded-md text-light-on-primary hover:bg-brand-blue-hover font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">payments</span>
+            <span data-design-text-token="label-md">Cashier &amp; Clearance</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="pt-gutter-md border-t border-brand-blue-hover flex items-center gap-gutter-sm px-2">
+        <div class="w-9 h-9 rounded-full bg-light-surface text-brand-blue flex items-center justify-center shrink-0" aria-hidden="true">
+          <span class="material-symbols-outlined text-title-md">person</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span class="font-label text-label-md text-light-on-primary" data-design-text-token="label-md">Claire Moreau</span>
+          <span class="font-body text-body-sm text-brand-blue-soft" data-design-text-token="body-sm">Admission RN</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Top Header Bar (Shared Shell) -->
+      <header class="h-16 bg-light-surface dark:bg-dark-surface border-b border-light-outline-variant dark:border-dark-outline-variant px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-md flex-1 max-w-md">
+          <div class="relative w-full">
+            <span class="material-symbols-outlined text-title-md text-light-on-surface-variant dark:text-dark-on-surface-variant absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true">search</span>
+            <input type="search" aria-label="Search MRN or Patient" placeholder="Search MRN (CC-2026-...) or Patient Name" class="w-full pl-10 pr-4 py-2 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant font-body text-body-md text-light-on-surface dark:text-dark-on-surface placeholder:text-light-on-surface-variant focus:outline-none focus:ring-2 focus:ring-light-primary">
+          </div>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm">
+          <div class="inline-flex items-center gap-gutter-xs px-3 py-1.5 rounded-full bg-aqua-cyan-soft text-aqua-cyan-text font-label text-label-md">
+            <span class="material-symbols-outlined text-title-sm" aria-hidden="true">clinical_notes</span>
+            <span data-design-text-token="label-md">Ward: Pediatric &amp; Female | Shift: Day</span>
+          </div>
+
+          <div class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-green-soft text-emerald-green-text font-label text-label-md">
+            <span class="w-2 h-2 rounded-full bg-emerald-green" aria-hidden="true"></span>
+            <span data-design-text-token="label-md">Online Synced</span>
+          </div>
+
+          <button type="button" onclick="document.documentElement.classList.toggle(&#39;dark&#39;)" aria-label="Toggle Light or Dark Mode" class="inline-flex items-center justify-center w-9 h-9 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant text-light-on-surface dark:text-dark-on-surface hover:bg-light-surface-container">
+            <span class="material-symbols-outlined text-title-md" aria-hidden="true">contrast</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Content -->
+      <main class="flex-1 p-gutter-lg flex flex-col gap-gutter-lg max-w-[1220px]">
+        <!-- Patient Discharge Header -->
+        <section class="bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-md shadow-sm flex flex-wrap items-center justify-between gap-gutter-md">
+          <div class="flex items-center gap-gutter-md">
+            <div class="w-12 h-12 rounded-full bg-brand-blue-soft text-brand-blue flex items-center justify-center shrink-0" aria-hidden="true">
+              <span class="material-symbols-outlined text-headline-md">person</span>
+            </div>
+            <div>
+              <div class="flex items-center gap-gutter-sm">
+                <h1 class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="headline-md">Patient 1 • Discharge Gate</h1>
+                <span class="px-2.5 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container font-mono text-mono-sm tabular-nums" data-design-text-token="mono-sm">CC-2026-0842</span>
+              </div>
+              <p class="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Pediatric Ward • Bed <strong id="bed-status-text" class="text-light-on-surface dark:text-dark-on-surface">PED-204-B (OCCUPIED)</strong> • Stay: 3 Days • Attending: Doctor 1</p>
+            </div>
+          </div>
+
+          <button type="button" onclick="toggleClearance()" class="px-4 py-2 rounded-md bg-flow-amber hover:bg-flow-amber-bright text-light-on-surface font-label text-label-md transition-colors duration-state-change">
+            <span data-design-text-token="label-md">Simulate Track 4 Payment Clearance</span>
+          </button>
+        </section>
+
+        <!-- Split Summary Card -->
+        <div class="grid grid-cols-12 gap-gutter-lg items-stretch">
+          <!-- Left: Clinical Discharge Readiness (6 cols) -->
+          <section class="col-span-6 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Clinical Discharge Readiness</h2>
+                <span class="px-3 py-1 rounded-full bg-emerald-green-soft text-emerald-green-text font-label text-label-sm" data-design-text-token="label-sm">4 / 4 Cleared</span>
+              </div>
+
+              <div class="flex flex-col gap-gutter-sm">
+                <div class="flex items-center justify-between p-3 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-emerald-green text-title-md" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Final Vitals &amp; Afebrile 24h</span>
+                  </div>
+                  <span class="font-body text-body-sm text-emerald-green-text" data-design-text-token="body-sm">Verified 10:30 AM</span>
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-emerald-green text-title-md" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Inpatient MAR Completed</span>
+                  </div>
+                  <span class="font-body text-body-sm text-emerald-green-text" data-design-text-token="body-sm">Signed RN</span>
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-emerald-green text-title-md" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Take-Home Prescriptions</span>
+                  </div>
+                  <span class="font-body text-body-sm text-emerald-green-text" data-design-text-token="body-sm">Issued by Doctor 1</span>
+                </div>
+
+                <div class="flex items-center justify-between p-3 rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
+                  <div class="flex items-center gap-gutter-sm">
+                    <span class="material-symbols-outlined text-emerald-green text-title-md" aria-hidden="true">check_circle</span>
+                    <span class="font-label text-label-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="label-md">Guardian Follow-Up Care Brief</span>
+                  </div>
+                  <span class="font-body text-body-sm text-emerald-green-text" data-design-text-token="body-sm">Acknowledged</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-3 rounded-md bg-aqua-cyan-soft text-aqua-cyan-text flex items-center gap-gutter-sm">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">cleaning_services</span>
+              <span class="font-body text-body-sm" data-design-text-token="body-sm">Upon final discharge, Bed PED-204-B automatically transitions to <strong>CLEANING</strong>.</span>
+            </div>
+          </section>
+
+          <!-- Right: Track 4 Billing & Insurance Clearance Widget (6 cols) -->
+          <section class="col-span-6 bg-light-surface dark:bg-dark-surface border border-light-outline-variant dark:border-dark-outline-variant rounded-lg p-gutter-lg shadow-sm flex flex-col justify-between gap-gutter-md">
+            <div class="flex flex-col gap-gutter-md">
+              <div class="flex items-center justify-between">
+                <h2 class="font-headline text-title-lg text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-lg">Track 4 Billing &amp; Insurance Clearance</h2>
+                <span id="billing-badge" class="px-3 py-1 rounded-full bg-alert-red-soft text-alert-red-text font-label text-label-sm" data-design-text-token="label-sm">Balance Due</span>
+              </div>
+
+              <!-- Warning / Cleared Banner -->
+              <div id="billing-banner" role="alert" class="p-gutter-md rounded-md bg-alert-red-soft border border-alert-red text-alert-red-text flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-title-lg" aria-hidden="true">block</span>
+                <div class="flex flex-col">
+                  <span class="font-title text-title-sm" data-design-text-token="title-sm">Discharge Blocked: Pending Billing Clearance</span>
+                  <span class="font-body text-body-sm" data-design-text-token="body-sm">Outstanding co-pay of 120,000 FCFA must be settled before A4 Summary generation.</span>
+                </div>
+              </div>
+
+              <!-- Itemized Billing Breakdown -->
+              <div class="p-gutter-md rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-2 font-body text-body-md">
+                <div class="flex justify-between">
+                  <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Pediatric Inpatient Stay (3 Days)</span>
+                  <span class="font-mono tabular-nums" data-design-text-token="mono-md">450,000 FCFA</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-light-on-surface-variant dark:text-dark-on-surface-variant" data-design-text-token="body-md">Lab Diagnostics &amp; Pharmacy</span>
+                  <span class="font-mono tabular-nums" data-design-text-token="mono-md">150,000 FCFA</span>
+                </div>
+                <div class="flex justify-between">
+                  <span class="text-emerald-green-text" data-design-text-token="body-md">Insurance Coverage (CNOPS 80%)</span>
+                  <span class="font-mono text-emerald-green-text tabular-nums" data-design-text-token="mono-md">-480,000 FCFA</span>
+                </div>
+                <div class="pt-2 mt-1 border-t border-light-outline-variant dark:border-dark-outline-variant flex justify-between items-center">
+                  <span class="font-title text-title-md text-light-on-surface dark:text-dark-on-surface" data-design-text-token="title-md">Patient Balance Due</span>
+                  <span id="balance-amount" class="font-mono text-headline-md text-alert-red-text tabular-nums" data-design-text-token="headline-md">120,000 FCFA</span>
+                </div>
+              </div>
+            </div>
+
+            <button id="discharge-btn" type="button" disabled onclick="completeDischarge()" class="w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded-md bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-lg cursor-not-allowed transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span>
+              <span data-design-text-token="label-lg">Complete Discharge &amp; Print A4 Summary</span>
+            </button>
+          </section>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let cleared = false;
+    function toggleClearance() {
+      cleared = !cleared;
+      const badge = document.getElementById('billing-badge');
+      const banner = document.getElementById('billing-banner');
+      const amount = document.getElementById('balance-amount');
+      const btn = document.getElementById('discharge-btn');
+      if (cleared) {
+        badge.textContent = 'Cleared & Paid';
+        badge.className = 'px-3 py-1 rounded-full bg-emerald-green-soft text-emerald-green-text font-label text-label-sm';
+        banner.className = 'p-gutter-md rounded-md bg-emerald-green-soft border border-emerald-green text-emerald-green-text flex items-center gap-gutter-sm';
+        banner.innerHTML = '<span class="material-symbols-outlined text-title-lg" aria-hidden="true">verified</span><div class="flex flex-col"><span class="font-title text-title-sm" data-design-text-token="title-sm">Billing Cleared • Ready for Discharge</span><span class="font-body text-body-sm" data-design-text-token="body-sm">Payment received (120,000 FCFA). One-click A4 Discharge Summary PDF is unlocked.</span></div>';
+        amount.textContent = '0 FCFA';
+        amount.className = 'font-mono text-headline-md text-emerald-green-text tabular-nums';
+        btn.disabled = false;
+        btn.className = 'w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded-md bg-emerald-green hover:bg-emerald-green-text text-light-on-primary font-label text-label-lg cursor-pointer transition-colors duration-state-change';
+        btn.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">print</span><span data-design-text-token="label-lg">Complete Discharge &amp; Print A4 Summary</span>';
+      } else {
+        badge.textContent = 'Balance Due';
+        badge.className = 'px-3 py-1 rounded-full bg-alert-red-soft text-alert-red-text font-label text-label-sm';
+        banner.className = 'p-gutter-md rounded-md bg-alert-red-soft border border-alert-red text-alert-red-text flex items-center gap-gutter-sm';
+        banner.innerHTML = '<span class="material-symbols-outlined text-title-lg" aria-hidden="true">block</span><div class="flex flex-col"><span class="font-title text-title-sm" data-design-text-token="title-sm">Discharge Blocked: Pending Billing Clearance</span><span class="font-body text-body-sm" data-design-text-token="body-sm">Outstanding co-pay of 120,000 FCFA must be settled before A4 Summary generation.</span></div>';
+        amount.textContent = '120,000 FCFA';
+        amount.className = 'font-mono text-headline-md text-alert-red-text tabular-nums';
+        btn.disabled = true;
+        btn.className = 'w-full inline-flex items-center justify-center gap-gutter-sm px-5 py-3 rounded-md bg-light-surface-container-highest text-light-on-surface-variant font-label text-label-lg cursor-not-allowed transition-colors duration-state-change';
+        btn.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">lock</span><span data-design-text-token="label-lg">Complete Discharge &amp; Print A4 Summary</span>';
+      }
+    }
+
+    function completeDischarge() {
+      const bedText = document.getElementById('bed-status-text');
+      bedText.textContent = 'PED-204-B (CLEANING)';
+      bedText.className = 'text-flow-amber-text';
+      const btn = document.getElementById('discharge-btn');
+      btn.innerHTML = '<span class="material-symbols-outlined text-title-md" aria-hidden="true">task_alt</span><span data-design-text-token="label-lg">Discharged • A4 Summary Generated</span>';
+    }
+  </script>
+
+
+</body></html>
